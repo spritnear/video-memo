@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>リンクメモ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0f0f1a;
+      --bg-secondary: #1a1a2e;
+      --bg-card: rgba(30, 30, 50, 0.8);
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-glow: rgba(99, 102, 241, 0.3);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.1);
+      --success: #10b981;
+      --error: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* グラデーション背景 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+      z-index: -1;
+      animation: bgFloat 20s ease-in-out infinite;
+    }
+
+    @keyframes bgFloat {
+
+      0%,
+      100% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+
+      33% {
+        transform: translate(2%, 2%) rotate(1deg);
+      }
+
+      66% {
+        transform: translate(-1%, 1%) rotate(-1deg);
+      }
+    }
+
+    .container {
+      flex: 1;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 80px 24px 60px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .input-area {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 28px;
+      transition: all 0.3s ease;
+    }
+
+    .input-area:hover {
+      border-color: rgba(99, 102, 241, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    #link-input {
+      width: 100%;
+      min-height: 100px;
+      padding: 18px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: rgba(15, 15, 26, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      resize: vertical;
+      transition: all 0.3s ease;
+    }
+
+    #link-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    #link-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn-row {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    #preview-btn {
+      background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    #preview-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(99, 102, 241, 0.4);
+    }
+
+    #preview-btn:active {
+      transform: translateY(0);
+    }
+
+    .preview {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .preview.visible {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .player {
+      position: relative;
+      width: 100%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .player video {
+      width: 100%;
+      display: block;
+    }
+
+    .hide-row {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    #hide-btn {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    #hide-btn:hover {
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--text-primary);
+    }
+
+    .message {
+      text-align: center;
+      padding: 60px 20px;
+      font-size: 0.95rem;
+    }
+
+    .message.error {
+      color: var(--error);
+    }
+
+    .loading {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 80px 20px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 12px;
+    }
+
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      margin-left: 12px;
+      border: 2px solid var(--accent);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    /* スクロールバー */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--text-muted);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-secondary);
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 600px) {
+      .container {
+        padding: 50px 16px 40px;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .input-area {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>リンクメモ</h1>
+      <p class="subtitle">URLを貼り付けてすぐに確認</p>
+    </header>
+
+    <div class="input-area">
+      <textarea id="link-input" placeholder="ここに動画のURLを貼り付け..."></textarea>
+      <div class="btn-row">
+        <button id="preview-btn">見てみる</button>
+      </div>
+    </div>
+
+    <div id="preview-area" class="preview">
+      <div id="player" class="player"></div>
+      <div class="hide-row">
+        <button id="hide-btn">隠す</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>個人の確認・整理用に作ったものです。</footer>
+
+  <script>
+    (function () {
+      var linkInput = document.getElementById('link-input');
+      var previewBtn = document.getElementById('preview-btn');
+      var previewArea = document.getElementById('preview-area');
+      var player = document.getElementById('player');
+      var hideBtn = document.getElementById('hide-btn');
+
+      function extractVideoInfo(url) {
+        var match;
+
+        match = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+        if (match) return { type: 'yt', id: match[1] };
+
+        match = url.match(/youtube\.com\/watch\?.*v=([a-zA-Z0-9_-]{11})/);
+        if (match) return { type: 'yt', id: match[1] };
+
+        match = url.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/);
+        if (match) return { type: 'yt', id: match[1] };
+
+        match = url.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/);
+        if (match) return { type: 'yt', id: match[1] };
+
+        return null;
+      }
+
+      function showVideo() {
+        var url = linkInput.value.trim();
+        if (!url) return;
+
+        var info = extractVideoInfo(url);
+        if (!info) {
+          player.innerHTML = '<div class="message error">対応していない形式です</div>';
+          previewArea.classList.add('visible');
+          return;
+        }
+
+        player.innerHTML = '<div class="loading">読み込み中</div>';
+        previewArea.classList.add('visible');
+
+        var video = document.createElement('video');
+        video.controls = true;
+        video.preload = 'metadata';
+
+        var source = document.createElement('source');
+        source.src = '/stream/' + info.id;
+        source.type = 'video/mp4';
+
+        video.appendChild(source);
+
+        video.addEventListener('loadeddata', function () {
+          player.innerHTML = '';
+          player.appendChild(video);
+        });
+
+        video.addEventListener('error', function () {
+          player.innerHTML = '<div class="message error">読み込みに失敗しました</div>';
+        });
+
+        video.load();
+      }
+
+      function hideVideo() {
+        previewArea.classList.remove('visible');
+        player.innerHTML = '';
+      }
+
+      previewBtn.addEventListener('click', showVideo);
+      hideBtn.addEventListener('click', hideVideo);
+
+      linkInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.ctrlKey) {
+          showVideo();
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>
